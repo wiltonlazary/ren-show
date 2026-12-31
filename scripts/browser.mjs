@@ -276,6 +276,16 @@ const checks = {
     // The rows scroll inside their region; the page does not grow with them.
     const region = host.querySelector('[data-ren="Scroll"]');
     if (region === null || Math.round(region.getBoundingClientRect().height) !== 160 || region.scrollHeight <= region.clientHeight) throw new Error('the rows are not in a 160-high scrolling region');
+    // Rows the worker asks to see, scrolled to here, the page still.
+    const rows = [...region.querySelectorAll('[data-ren="Label"]')];
+    const seen = row => { const [a, b] = [row.getBoundingClientRect(), region.getBoundingClientRect()]; return a.height > 0 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5; };
+    const place = region.getBoundingClientRect().top;
+    for (const [name, row] of [['Show the last row', rows.at(-1)], ['Show the first row', rows[0]]]) {
+      if (seen(row)) throw new Error(name + ': in sight before it is asked for');
+      await press(name);
+      await wait(() => seen(row));
+    }
+    if (Math.abs(region.getBoundingClientRect().top - place) > 0.5) throw new Error('the page scrolled with the rows');
     if (!crossOriginIsolated) throw new Error('the page is not cross-origin isolated: no shared mailbox');
     const values = [...document.querySelectorAll('.value')].map(v => v.textContent).join(', ');
     return values;

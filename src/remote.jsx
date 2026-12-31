@@ -4,7 +4,7 @@
 // main thread only applies what they publish.
 
 import { $signal, $read, $write, $batch, $defer, $lookup, $cleanup, $owner } from 'rrx-core';
-import { $active, Id, Storage, Props, Send, View as Box, Layout, Scroll, Label, Edit, Action, For } from 'ren-core';
+import { $active, Id, Storage, Props, Send, View as Box, Layout, Scroll, Label, Edit, Action, For, reveal } from 'ren-core';
 
 /** The number of labels a background burst rewrites. */
 export const ROWS = 200;
@@ -23,6 +23,10 @@ export function Remote(props = {}) {
   const text = $signal(R, shelf?.get('text') ?? '');
   const rows = Array.from({ length: ROWS }, (_, i) => ({ i, label: $signal(R, `row ${i}`) }));
   const bursts = $signal(R, 0);
+  /** The rows' region and each row's label, for `reveal`: the worker holds no box, the main thread scrolls. @type {any} */
+  let region = null;
+  /** @type {any[]} */
+  const labels = [];
   let running = false;
   let cancel = () => {};
   // A background burst: every row relabelled inside $defer, in the low lane,
@@ -69,9 +73,13 @@ export function Remote(props = {}) {
         />
         <Label text={() => `bursts: ${$read(bursts)}`} />
       </Layout>
+      <Layout layout="row" gap={8}>
+        <Action text="Show the last row" onPress={() => reveal(region, labels[ROWS - 1])} />
+        <Action text="Show the first row" onPress={() => reveal(region, labels[0])} />
+      </Layout>
       {/* The rows scroll inside their 160-high region; the page does not grow. */}
-      <Scroll style={{ height: 160, gap: 2 }}>
-        <For each={rows}>{row => <Label text={row().label} size={12} />}</For>
+      <Scroll ref={(/** @type {any} */ n) => (region = n)} style={{ height: 160, gap: 2 }}>
+        <For each={rows}>{row => <Label ref={(/** @type {any} */ n) => (labels[row().i] = n)} text={row().label} size={12} />}</For>
       </Scroll>
     </Box>
   );

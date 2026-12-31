@@ -691,6 +691,15 @@ async function driveWorker(page) {
     assert.ok(await until(() => host().textContent.includes('echo: typed')));
     [...host().querySelectorAll('button')].find(b => b.textContent === 'Save and tell the parent').click();
     assert.ok(await until(() => page.log().includes('the worker saved "typed"')));
+    // A row in sight, asked for in the worker and scrolled where the boxes are (happy-dom lays nothing out: the boxes are given).
+    const labels = [...region.querySelectorAll('[data-ren="Label"]')];
+    region.getBoundingClientRect = () => ({ top: 0, height: 160 });
+    labels.forEach((label, i) => (label.getBoundingClientRect = () => ({ top: i * 20 - region.scrollTop, height: 20 })));
+    const press = (/** @type {string} */ name) => [...host().querySelectorAll('button')].find(b => b.textContent === name).click();
+    press('Show the last row');
+    assert.ok(await until(() => region.scrollTop === ROWS * 20 - 160), `the last row in sight: ${region.scrollTop}`);
+    press('Show the first row');
+    assert.ok(await until(() => region.scrollTop === 0), 'and the first');
     [...host().querySelectorAll('button')].find(b => b.textContent === 'Start a background burst').click();
     assert.ok(await until(() => host().textContent.includes('row 0 · burst 3')));
     [...host().querySelectorAll('button')].find(b => b.textContent === 'Stop the burst').click();

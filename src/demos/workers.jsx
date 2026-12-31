@@ -22,7 +22,7 @@ function View() {
   const worker = env.worker;
   return (
     <div class="demo">
-      <Block title="A root in a Worker" note="The application below runs in a Worker. Typing reaches it as input events, and it answers with one message per flush. The burst rewrites 200 labels every 16 ms in the low lane, and the page keeps responding. Where the page is cross-origin isolated (ren-show server sends COOP/COEP), answers to input come through a shared mailbox read in the next frame, instead of waiting for a message.">
+      <Block title="A root in a Worker" note="The application below runs in a Worker. Typing reaches it as input events, and it answers with one message per flush. A row it asks to show scrolls into sight here, where the boxes are. The burst rewrites 200 labels every 16 ms in the low lane, and the page keeps responding. Where the page is cross-origin isolated (ren-show server sends COOP/COEP), answers to input come through a shared mailbox read in the next frame, instead of waiting for a message.">
         <Layout layout="row" gap={8}>
           <Edit label="Props sent to the worker" value={greeting} onChange={e => $write(greeting, e.value)} />
           <Action text={() => ($read(running) ? 'Terminate the worker' : 'Start it again')} onPress={() => $write(running, !$read(running))} />
@@ -60,7 +60,7 @@ export default {
   id: 'workers',
   group: 'ren-core',
   title: 'Worker runtime',
-  apis: ['Root runtime="worker"', 'serve', 'connect', 'mailbox', '$defer', 'Props', 'Send', 'Storage'],
+  apis: ['Root runtime="worker"', 'serve', 'connect', 'mailbox', '$defer', 'reveal', 'Props', 'Send', 'Storage'],
   summary: 'The same components can run in a Worker. Only the renderer stays on the main thread. The wire carries Int32 op buffers and a string table, with lanes, coalescing and backpressure, and it sends no JSON.',
   View,
 };
